@@ -1,200 +1,47 @@
-<div id="top"></div>
+# Mobile Robot Navigation and Point-Cloud Integration
 
-<br>
-<div align="center">
-</div>
-<h3 align="center">DelyBot</h3>
-<p align="center">Ready to serve you anytime, anywhere.</p>
-<br>
+A ROS 1 simulation workspace combining a mobile-robot description, differential-drive control, mapping and navigation configuration.
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+This repository builds on the **DelyBot** project referenced in its original documentation. The robot framework and inherited material should not be represented as entirely original work.
 
-<br>
-DelyBot is a robot that uses six wheels to drive itself along pedestrian paths but also on public roads to reach requested delivery addresses.
-The robot is able to locate itself through knowledge of the global static map and is able to detect and avoid moving obstacles.
-<br>
-<br>
-<div align="center">
- ![UGV_front](https://github.com/sahil86469/Pathplanning-3d-pointcloud/assets/158127073/0c3ed793-32e8-4add-b187-d06e8eaac4c9)
- https://drive.google.com/file/d/1SnqSlZ4OhGHTy0fLlvHMX0O5h8qilEoG/view?usp=sharing
- https://drive.google.com/file/d/1xxT2847O7ArTNyc4BDY6y_yG-QMtLj9j/view?usp=sharing
- https://drive.google.com/file/d/1-aFbwC8MLoVVe3_I17Tsaj7_I7SX9o_v/view?usp=sharing
-</div>
-<br>
-DelyBot is composed of:
-<br><br>
- <ul>
-  <li>an <i>upper structure</i> designed to transport packages, objects, food</li>
-  <li><i>six motorized wheels</i> that allow it to move using differential control</li>
-</ul> 
-<br>
-<p align="right">(<a href="#top">back to top</a>)</p>
+## Repository guide
 
-### Built With
+| Folder | Contents |
+|---|---|
+| [delybot_description](delybot_description/) | Xacro/URDF models, sensor descriptions, Gazebo worlds and launch files |
+| [delybot_control](delybot_control/) | Differential-drive, joint-state and EKF configuration |
+| [delybot_slam](delybot_slam/) | Gmapping configuration and launch files |
+| [delybot_navigation](delybot_navigation/) | AMCL, Move Base, costmaps, DWA/trajectory rollout and waypoint tools |
+| [MEDIA](MEDIA/) | Robot and simulation images |
 
-* [ROS Noetic](https://www.ros.org/)
-* [ROS Navigation Stack](http://wiki.ros.org/navigation)
-* [ROS robot_localization](https://github.com/cra-ros-pkg/robot_localization)
-* [Gazebo](https://gazebosim.org/)
-* [Python](https://www.python.org/)
+## Workflow
 
-<p align="right">(<a href="#top">back to top</a>)</p>
+Robot/sensor model → simulated odometry and point clouds → localisation or mapping → navigation goal → drive commands.
 
+Start by reading [the Gazebo launch file](delybot_description/launch/gazebo.launch), then the [navigation launch file](delybot_navigation/launch/delybot_navigation.launch) and [waypoint script](delybot_navigation/scripts/waypoint_spawner.py).
 
-<!-- GETTING STARTED -->
-## Getting Started
+## Environment and setup
 
-### Prerequisites
+The original workflow targets **ROS Noetic, catkin, Gazebo and RViz**. This is a ROS 1 project; ROS 2 launch commands are not interchangeable.
 
-At first it is necessary to install external packages:
+Place the packages in a catkin workspace, resolve their manifest dependencies and build with `catkin_make`. The existing launch entry point is:
 
-* navigation
-  ```sh
-  sudo apt install ros-noetic-navigation
-  ```
+```bash
+roslaunch delybot_description gazebo.launch
+```
 
-* slam-gmapping
-  ```sh
-  sudo apt install ros-noetic-slam-gmapping
-  ```
+This is an entry point found in the repository, not a newly verified working setup. The launch also references packages including `sgm_lidar_clustering`, `point_cloud_assembler`, `feature_based_mapping` and `gazebo_simulator` that are not included here. Provide those dependencies or review the launch configuration first.
 
-* map-server
-  ```sh
-  sudo apt install ros-noetic-map-server
-  ```
-  
-* robot_localization
-  ```sh
-  sudo apt-get install ros-noetic-robot-localization
-  ```
+## Scope and verification
 
-<br>
+The repository contains simulation configuration and navigation tools. It does not by itself establish road-ready delivery operation, dynamic-obstacle safety or a measured navigation improvement. No build or simulation was run for this documentation update.
 
-### Installation
+## Attribution
 
-1. Clone the repo inside the catkin workspace
-   ```sh
-   cd ~/catkin_ws/src
-   git clone https://github.com/gmeidk/DelyBot.git
-   ```
-2. Build packages
-   ```sh
-   cd ~/catkin_ws
-   catkin_make
-   ```
-   
-<p align="right">(<a href="#top">back to top</a>)</p>
+The previous README references [gmeidk/DelyBot](https://github.com/gmeidk/DelyBot). Preserve original copyright and licence terms for reused packages and assets.
 
+## Author
 
-<!-- USAGE EXAMPLES -->
-## Usage
-The possible  **_optional parameter_** values are listed in the table. <br>
+[Sahil Ahamed Shaik](https://github.com/sahil86469) · [Robotics portfolio](https://sahil86469.github.io/)
 
-| Optional Parameter | Values | Default |
-| --- | :---: | :---: |
-| `open_rviz` | true, false | true |
-| `world` | empty, delybot_test_map, delybot_test, district_map, district | district |
-| `dwa_local_planner` | true, false | true |
-
-<br>
-
-The **world** parameter can be used to load a specific world map (the *.world* file must be located in the *delybot_description/world/* folder). <br>
-To test the different world files in Gazebo it is possible to run the following command:
-  ```sh
-  # Usage example to open district.world in Gazebo
-  roslaunch gazebo_ros empty_world world_name:=/home/your_username/catkin_ws/src/DelyBot/delybot_description/world/district.world
-  ```
-
-<br>
-<br>
-
-### delybot_description
-
-  ```sh
-  roslaunch delybot_description display.launch
-  ```
-Open a pre-configured Rviz session to display the robot.
-  ```sh
-  roslaunch delybot_description gazebo.launch open_rviz:=true
-  ```
-Spawn the robot into the gazebo simulation environment.
-If the **open_rviz** optional parameter is *true* a pre-configured Rviz session is also opened.
-
-<br>
-
-### delybot_control
-
-  ```sh
-  roslaunch delybot_control ddr_control.launch world:=district
-  ```
-Spawn the robot with a differential drive control and a teleoperation node in gazebo. <br>
-
-<br>
-
-### delybot_slam
-
-  ```sh
-  roslaunch delybot_slam delybot_slam.launch world:=district_map
-  ```
-This command can be useful to create a 2d map of a specific world using a gmapping algorithm. <br>
-
-<br>
-
-### delybot_navigation
-
-  ```sh
-  roslaunch delybot_navigation delybot_navigation.launch world:=district dwa_local_planner:=true
-  ```
-This command is used for the robot navigation, it's possible to give through Rviz a desired goal pose. <br>
-If the **dwa_local_planner** parameter is *true* the *DWA* local planner is used, else if it is *false* the *Trajectory Rollout* local planner is used. 
-
-<br>
-
-
-#### waypoint_spawner node
-
-  ```sh
-  rosrun delybot_navigation waypoint_spawner.py
-  ```
-This command run the waypoint_spawner node, used to send a specific goal pose selected from a predefined list to the robot. <br>
-The list is imported from the **waypoint.json** file inside the *delybot_navigation/scripts/* folder. <br>
-
-  ```sh
-  # Output example
-  user@user:~$ rosrun delybot_navigation waypoint_spawner.py 
-
-  GOAL LIST:
-  0) Origin
-  1) Thrift Shop
-  2) Salon
-  3) Home
-  4) Post Office
-  5) Police
-  6) School
-  7) Fast Food
-
-  Insert goal index: 
-  ```
-
-<!-- ROADMAP -->
-## Roadmap
-
-- [x] 3D robot modeling
-- [x] Add differential drive control
-- [X] Add laser and imu sensors using Kalman filter (pkg: robot_localization) 
-- [X] Add world 3D model with static and moving obstacle 
-- [X] Add delybot slam using gmapping to create 2D world map
-- [X] Add delybot navigation
-- [X] Add waypoint spawner node
-- [X] Update README
-
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-## Gazebo Simulation
-https://user-images.githubusercontent.com/81641638/145631074-0517d654-1828-495e-8481-1b4d265e365c.mp4
-
-<p align="right">(<a href="#top">back to top</a>)</p>
-
-
+[Previous README and original media links](README.previous.md) are retained for reference. Historical claims and instructions have not been revalidated.
